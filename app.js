@@ -1,23 +1,208 @@
-let currentUser=null, activeTab="main";
-const $=(s)=>document.querySelector(s);
-const statusText={new:"طلب جديد",review:"قيد المراجعة",needs_info:"مطلوب استكمال البيانات",completed:"مكتمل وجاهز",rejected:"مرفوض"};
-const statusClass=s=>"st-"+s;
-async function api(url,options={}){const res=await fetch(url,{credentials:"same-origin",headers:{"Content-Type":"application/json",...(options.headers||{})},...options});let data={};try{data=await res.json()}catch{}if(!res.ok)throw new Error(data.error||"حدث خطأ في الاتصال.");return data}
-function toast(msg){let t=$("#toast");t.textContent=msg;t.style.display="block";setTimeout(()=>t.style.display="none",2800)}
-function statusBadge(s){return `<span class="status ${statusClass(s)}">${statusText[s]||s}</span>`}
-function date(v){return v?new Date(v.replace(" ","T")+"Z").toLocaleString("ar-EG"):"—"}
-function safe(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-async function boot(){try{const d=await api("/api/auth/me");if(d.user)enterApp(d.user)}catch{}}
-$("#loginForm").addEventListener("submit",async e=>{e.preventDefault();$("#loginError").textContent="";const f=new FormData(e.target);try{const d=await api("/api/auth/login",{method:"POST",body:JSON.stringify({email:f.get("email"),password:f.get("password")})});enterApp(d.user)}catch(err){$("#loginError").textContent=err.message}});
-function enterApp(user){currentUser=user;$("#loginView").classList.add("hidden");$("#appView").classList.remove("hidden");$("#userArea").innerHTML=`<span>${safe(user.name)} · ${user.role==="student"?"طالب":user.role==="employee"?"موظف":"مدير النظام"}</span><button class="btn secondary" onclick="logout()">تسجيل الخروج</button>`;$("#welcomeTitle").textContent="أهلًا بك، "+user.name;$("#roleDescription").textContent=user.role==="student"?"من هنا يمكنك تقديم الخدمات الجامعية ومتابعة طلباتك.":user.role==="employee"?"راجع الطلبات الواردة وسجّل قرارات المراجعة.":"تابع مؤشرات النظام وإدارة حسابات المستخدمين.";let tabs=user.role==="student"?[["main","لوحة الطالب"]]:user.role==="employee"?[["main","لوحة الموظف"]]:[["main","لوحة الإدارة"]];$("#navTabs").innerHTML=tabs.map(([id,label])=>`<button class="tab active">${label}</button>`).join("");document.querySelectorAll(".role-panel").forEach(x=>x.classList.add("hidden"));$("#"+(user.role==="student"?"studentPanel":user.role==="employee"?"employeePanel":"adminPanel")).classList.remove("hidden");if(user.role==="student")loadStudent();if(user.role==="employee")loadEmployee();if(user.role==="admin")loadAdmin()}
-async function logout(){try{await api("/api/auth/logout",{method:"POST"})}finally{location.reload()}}
-$("#newRequestForm").addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.target);try{const d=await api("/api/requests",{method:"POST",body:JSON.stringify({service:f.get("service"),notes:f.get("notes")})});$("#requestMessage").textContent="تم تقديم الطلب بنجاح. الرقم المرجعي: "+d.reference;e.target.reset();await loadStudent();$("#trackResult").innerHTML=`<div class="event">تم إنشاء الطلب <b>${safe(d.reference)}</b><small>احتفظ بالرقم المرجعي لمتابعة معاملتك.</small></div>`}catch(err){$("#requestMessage").textContent=err.message}});
-async function loadStudent(){try{const d=await api("/api/requests/mine");const a=d.requests;$("#studentStats").innerHTML=[["إجمالي الطلبات",a.length],["قيد المراجعة",a.filter(x=>x.status==="review"||x.status==="new").length],["تحتاج استكمالًا",a.filter(x=>x.status==="needs_info").length],["مكتملة",a.filter(x=>x.status==="completed").length]].map(([l,n])=>`<div class="stat"><span>${l}</span><strong>${n}</strong></div>`).join("");$("#myRequests").innerHTML=table(a,["reference","service","status","created_at"],["الرقم المرجعي","الخدمة","الحالة","تاريخ التقديم"]);}catch(e){toast(e.message)}}
-$("#trackForm").addEventListener("submit",async e=>{e.preventDefault();const ref=new FormData(e.target).get("reference");try{const d=await api("/api/requests/"+encodeURIComponent(ref));const r=d.request;$("#trackResult").innerHTML=`<div class="event"><b>${safe(r.reference)}</b> · ${safe(r.service)}<p>${statusBadge(r.status)}</p>${d.events.map(ev=>`<div class="event">${safe(statusText[ev.new_status])}<small>${safe(ev.note)} · ${safe(ev.actor_name||"النظام")} · ${date(ev.created_at)}</small></div>`).join("")}</div>`}catch(err){$("#trackResult").textContent=err.message}});
-async function loadEmployee(){try{const d=await api("/api/employee/requests");const a=d.requests;$("#employeeStats").innerHTML=[["كل الطلبات",a.length],["طلبات جديدة",a.filter(x=>x.status==="new").length],["قيد المراجعة",a.filter(x=>x.status==="review").length],["تحتاج استكمالًا",a.filter(x=>x.status==="needs_info").length]].map(([l,n])=>`<div class="stat"><span>${l}</span><strong>${n}</strong></div>`).join("");$("#employeeRequests").innerHTML=`<table><thead><tr><th>الرقم المرجعي</th><th>اسم الطالب</th><th>الرقم الجامعي</th><th>الخدمة</th><th>الحالة</th><th>الإجراء</th></tr></thead><tbody>${a.map(r=>`<tr><td>${safe(r.reference)}</td><td>${safe(r.student_name)}</td><td>${safe(r.university_id||"—")}</td><td>${safe(r.service)}</td><td>${statusBadge(r.status)}</td><td><button class="btn secondary" onclick="pickRequest('${safe(r.reference)}')">مراجعة</button></td></tr>`).join("")||"<tr><td colspan='6'>لا توجد طلبات.</td></tr>"}</tbody></table>`}catch(e){toast(e.message)}}
-function pickRequest(ref){$("#updateForm").elements.reference.value=ref;$("#updateForm").scrollIntoView({behavior:"smooth",block:"center"})}
-$("#updateForm").addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.target),ref=f.get("reference");try{await api("/api/employee/requests/"+encodeURIComponent(ref),{method:"PATCH",body:JSON.stringify({status:f.get("status"),note:f.get("note")})});$("#employeeMessage").textContent="تم حفظ تحديث الطلب.";e.target.reset();loadEmployee()}catch(err){$("#employeeMessage").textContent=err.message}});
-function table(rows,keys,labels){if(!rows.length)return"<p class='muted'>لا توجد بيانات لعرضها حتى الآن.</p>";return `<table><thead><tr>${labels.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${keys.map(k=>`<td>${k==="status"?statusBadge(r[k]):safe(k==="created_at"?date(r[k]):r[k])}</td>`).join("")}</tr>`).join("")}</tbody></table>`}
-async function loadAdmin(){try{const [d,u]=await Promise.all([api("/api/admin/overview"),api("/api/admin/users")]);const counts=Object.fromEntries(d.grouped.map(x=>[x.status,x.n]));$("#adminStats").innerHTML=[["إجمالي الطلبات",d.total],["طلبات جديدة",counts.new||0],["قيد المراجعة",counts.review||0],["مكتملة",counts.completed||0]].map(([l,n])=>`<div class="stat"><span>${l}</span><strong>${n}</strong></div>`).join("");const names={new:"طلبات جديدة",review:"قيد المراجعة",needs_info:"تحتاج استكمالًا",completed:"مكتملة",rejected:"مرفوضة"};$("#statusBreakdown").innerHTML=Object.keys(names).map(k=>{let n=counts[k]||0,p=d.total?Math.round(n/d.total*100):0;return `<div class="break-row"><span>${names[k]}</span><div class="bar"><i style="width:${p}%"></i></div><b>${n}</b></div>`}).join("");$("#adminRequests").innerHTML=`<table><thead><tr><th>الرقم المرجعي</th><th>الطالب</th><th>الخدمة</th><th>الحالة</th><th>آخر تحديث</th><th>الموظف المسؤول</th></tr></thead><tbody>${d.requests.map(r=>`<tr><td>${safe(r.reference)}</td><td>${safe(r.student_name)}</td><td>${safe(r.service)}</td><td>${statusBadge(r.status)}</td><td>${date(r.updated_at)}</td><td>${safe(r.employee_name||"—")}</td></tr>`).join("")||"<tr><td colspan='6'>لا توجد طلبات بعد.</td></tr>"}</tbody></table>`;$("#usersTable").innerHTML=`<table><thead><tr><th>الاسم</th><th>البريد الإلكتروني</th><th>الدور</th><th>الرقم الجامعي</th><th>الحالة</th></tr></thead><tbody>${u.users.map(x=>`<tr><td>${safe(x.name)}</td><td>${safe(x.email)}</td><td>${x.role==="student"?"طالب":x.role==="employee"?"موظف":"مدير نظام"}</td><td>${safe(x.university_id||"—")}</td><td>${x.active?"نشط":"موقوف"}</td></tr>`).join("")}</tbody></table>`}catch(e){toast(e.message)}}
-$("#userForm").addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.target);try{await api("/api/admin/users",{method:"POST",body:JSON.stringify(Object.fromEntries(f))});$("#userMessage").textContent="تم إنشاء الحساب بنجاح.";e.target.reset();loadAdmin()}catch(err){$("#userMessage").textContent=err.message}});
-boot();
+// منصة هويتي الرقمية - المنطق التفاعلي
+const state = {
+  faceVerified: false,
+  fingerVerified: false,
+  cameraStream: null,
+  legalRecords: [
+    { entity: "الأحوال المدنية (الرقم القومي)", ref: "CIV-904821", updated: "2026/12/15", status: "سارية ومطابقة" },
+    { entity: "السجل الجنائي والفيش الرقمي", ref: "SEC-118204", updated: "2026/12/01", status: "نظيف / لا توجد سوابق" },
+    { entity: "الجوازات والهجرة", ref: "PAS-552019", updated: "2026/11/20", status: "ساري المفعول" },
+    { entity: "الموقف الضريبي والقانوني", ref: "TAX-774100", updated: "2026/12/10", status: "خالي من المخالفات" }
+  ],
+  familyMembers: [
+    { name: "عبد الله سعيد", relation: "رب الأسرة (المسؤول)", age: 31, status: "موثق" },
+    { name: "عضو عائلة 2", relation: "زوجة / شريك", age: 28, status: "موثق" },
+    { name: "عضو عائلة 3", relation: "ابن / ابنة", age: 6, status: "مسجل" },
+    { name: "عضو عائلة 4", relation: "والد / والدة", age: 58, status: "موثق" }
+  ],
+  auditLog: [
+    "تم تحميل لوحة الهوية الرقمية بنجاح",
+    "تم التحقق من صلاحيات حساب المسؤول الشخصي"
+  ]
+};
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 3000);
+}
+
+function addAudit(entry) {
+  const time = new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+  state.auditLog.unshift(`[${time}] ${entry}`);
+  renderAudit();
+}
+
+function switchTab(tabId) {
+  document.querySelectorAll(".nav-item").forEach((b) => {
+    b.classList.toggle("active", b.dataset.tab === tabId);
+  });
+  document.querySelectorAll(".tab-panel").forEach((p) => {
+    p.classList.toggle("active", p.id === `tab-${tabId}`);
+  });
+}
+
+function renderLegal() {
+  const tbody = document.getElementById("legalTableBody");
+  tbody.innerHTML = state.legalRecords
+    .map(
+      (r) => `<tr>
+        <td>${r.entity}</td>
+        <td>${r.ref}</td>
+        <td>${r.updated}</td>
+        <td><span class="badge verified">${r.status}</span></td>
+      </tr>`
+    )
+    .join("");
+}
+
+function renderFamily() {
+  const grid = document.getElementById("familyGrid");
+  grid.innerHTML = state.familyMembers
+    .map(
+      (m) => `<div class="family-card">
+        <strong>${m.name}</strong>
+        <span class="muted">${m.relation} — العمر: ${m.age}</span>
+        <span class="badge verified">${m.status}</span>
+      </div>`
+    )
+    .join("");
+  document.getElementById("familyCountStat").textContent = `${state.familyMembers.length} أفراد`;
+}
+
+function renderAudit() {
+  const list = document.getElementById("auditList");
+  list.innerHTML = state.auditLog.slice(0, 8).map((item) => `<li>${item}</li>`).join("");
+}
+
+function updateBiometricSummary() {
+  const bioStat = document.getElementById("bioStatusStat");
+  const badge = document.getElementById("overallVerifyBadge");
+  if (state.faceVerified && state.fingerVerified) {
+    bioStat.textContent = "مكتمل 100%";
+    badge.textContent = "تم التحقق البيومتري الكامل";
+    badge.classList.add("verified");
+  } else if (state.faceVerified || state.fingerVerified) {
+    bioStat.textContent = "جزئي (1 من 2)";
+  } else {
+    bioStat.textContent = "غير مكتمل";
+  }
+}
+
+// كاميرا بصمة الوجه
+async function startCamera() {
+  const video = document.getElementById("faceVideo");
+  const hint = document.getElementById("faceHint");
+  try {
+    state.cameraStream = await navigator.mediaDevices.getUserMedia({ video: true });
+    video.srcObject = state.cameraStream;
+    hint.textContent = "الكاميرا جاهزة — اضغط بدء مسح الوجه والعين";
+    addAudit("تم تشغيل معاينة الكاميرا المحلية لبصمة الوجه");
+    showToast("تم تشغيل الكاميرا بنجاح (معاينة محلية فقط)");
+  } catch {
+    hint.textContent = "تعذر الوصول للكاميرا — يمكنك تجربة المحاكاة مباشرة";
+    showToast("سيتم استخدام وضع المحاكاة بدون كاميرا");
+  }
+}
+
+function stopCamera() {
+  if (state.cameraStream) {
+    state.cameraStream.getTracks().forEach((t) => t.stop());
+    state.cameraStream = null;
+    document.getElementById("faceVideo").srcObject = null;
+    document.getElementById("faceHint").textContent = "تم إيقاف الكاميرا";
+    addAudit("تم إيقاف معاينة الكاميرا");
+  }
+}
+
+function scanFace() {
+  const line = document.getElementById("faceScanLine");
+  const bar = document.getElementById("faceProgress");
+  const hint = document.getElementById("faceHint");
+  const badge = document.getElementById("faceStatusBadge");
+
+  line.classList.add("active");
+  hint.textContent = "جارٍ مسح ملامح الوجه ومحاكاة العين...";
+  let pct = 0;
+  const timer = setInterval(() => {
+    pct += 20;
+    bar.style.width = `${pct}%`;
+    if (pct >= 100) {
+      clearInterval(timer);
+      line.classList.remove("active");
+      state.faceVerified = true;
+      hint.textContent = "تم التحقق ببصمة الوجه بنجاح (محاكاة آمنة)";
+      badge.textContent = "تم التحقق";
+      badge.classList.add("verified");
+      addAudit("اكتمال التحقق التجريبي ببصمة الوجه");
+      updateBiometricSummary();
+      showToast("تم التحقق ببصمة الوجه بنجاح");
+    }
+  }, 300);
+}
+
+// بصمة الإصبع
+function scanFingerprint() {
+  const pad = document.getElementById("fingerprintPad");
+  const bar = document.getElementById("fingerProgress");
+  const text = document.getElementById("fpText");
+  const note = document.getElementById("fingerNote");
+  const badge = document.getElementById("fingerStatusBadge");
+
+  pad.classList.add("scanning");
+  text.textContent = "جارٍ القراءة...";
+  note.textContent = "محاكاة قراءة البصمة دون حفظ أي قوالب";
+  let pct = 0;
+  const timer = setInterval(() => {
+    pct += 25;
+    bar.style.width = `${pct}%`;
+    if (pct >= 100) {
+      clearInterval(timer);
+      pad.classList.remove("scanning");
+      state.fingerVerified = true;
+      text.textContent = "تم التحقق ✅";
+      note.textContent = "تمت مطابقة البصمة بنجاح (تجريبي)";
+      badge.textContent = "تم التحقق";
+      badge.classList.add("verified");
+      addAudit("اكتمال التحقق التجريبي ببصمة الإصبع");
+      updateBiometricSummary();
+      showToast("تم التحقق ببصمة الإصبع بنجاح");
+    }
+  }, 260);
+}
+
+// التهيئة والأحداث
+document.addEventListener("DOMContentLoaded", () => {
+  renderLegal();
+  renderFamily();
+  renderAudit();
+  document.getElementById("lastLoginText").textContent = new Date().toLocaleString("ar-EG");
+
+  document.querySelectorAll(".nav-item").forEach((btn) => {
+    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+  });
+
+  document.querySelectorAll("[data-go]").forEach((btn) => {
+    btn.addEventListener("click", () => switchTab(btn.dataset.go));
+  });
+
+  document.getElementById("adminBadgeBtn").addEventListener("click", () => switchTab("admin"));
+  document.getElementById("startCameraBtn").addEventListener("click", startCamera);
+  document.getElementById("stopCameraBtn").addEventListener("click", stopCamera);
+  document.getElementById("scanFaceBtn").addEventListener("click", scanFace);
+  document.getElementById("fingerprintPad").addEventListener("click", scanFingerprint);
+
+  document.getElementById("addFamilyBtn").addEventListener("click", () => {
+    const idx = state.familyMembers.length + 1;
+    state.familyMembers.push({
+      name: `فرد عائلة إضافي ${idx}`,
+      relation: "قريب مضاف",
+      age: 20,
+      status: "قيد المراجعة"
+    });
+    renderFamily();
+    addAudit(`إضافة فرد عائلة تجريبي رقم ${idx}`);
+    showToast("تمت إضافة فرد العائلة التجريبي بنجاح");
+  });
+});
