@@ -1,356 +1,306 @@
-// منصة هويتي الرقمية - المنطق البرمجي (app.js)
+/* ==========================================================================
+   منصة هويتي الرقمية — ملف البرمجة والربط التفاعلي (app.js)
+   متوافق ومربوط بالكامل مع عناصر index.html و style.css
+   ========================================================================== */
+
 document.addEventListener("DOMContentLoaded", () => {
-  // الحالة العامة للتطبيق
+  // 1. حالة التطبيق والبيانات الافتراضية
   const state = {
     faceVerified: false,
     fingerVerified: false,
-    isScanningFace: false,
-    isScanningFinger: false,
     cameraStream: null,
-    familyMembers: [
-      { id: 1, name: "عبد الله سعيد", relation: "رب الأسرة", age: 31, status: "موثق" },
-      { id: 2, name: "سارة محمود", relation: "الزوجة", age: 28, status: "موثق" },
-      { id: 3, name: "عمر عبد الله", relation: "ابن", age: 6, status: "موثق" },
-      { id: 4, name: "ليلى عبد الله", relation: "ابنة", age: 3, status: "موثق" }
+    family: [
+      { name: "عبد الله سعيد", relation: "رب الأسرة / مالك الهوية", id: "EG-ID-2026-009481" },
+      { name: "سارة محمود", relation: "زوجة", id: "EG-ID-2026-009482" },
+      { name: "عمر عبد الله", relation: "ابن", id: "EG-ID-2026-009483" },
+      { name: "مريم عبد الله", relation: "ابنة", id: "EG-ID-2026-009484" }
     ],
     legalRecords: [
-      { entity: "الأحوال المدنية (بطاقة الرقم القومي)", ref: "CIV-2026-88412", updated: "2026/11/15", status: "سارية" },
-      { entity: "إدارة المرور (رخصة القيادة)", ref: "TRF-2026-30921", updated: "2026/09/02", status: "سليمة" },
-      { entity: "الضرائب والتأمينات الاجتماعية", ref: "INS-2026-55104", updated: "2026/12/01", status: "مطابق" },
-      { entity: "الجوازات والهجرة", ref: "PAS-2026-11749", updated: "2026/06/20", status: "ساري" }
+      { entity: "الأحوال المدنية", ref: "CIV-2026-8841", updated: "2026/12/01", status: "مطابق وسليم" },
+      { entity: "المرور والتراخيص", ref: "TRF-2026-3109", updated: "2026/11/15", status: "لا توجد مخالفات" },
+      { entity: "السجل المدني / القيد العائلي", ref: "FAM-2026-0094", updated: "2026/10/20", status: "نشط وموثق" },
+      { entity: "التأمينات الاجتماعية", ref: "INS-2026-5520", updated: "2026/12/10", status: "ساري" }
     ],
     auditLogs: [
-      { time: getCurrentTime(), text: "تسجيل الدخول إلى منصة هويتي الرقمية" },
-      { time: "10:15 ص", text: "تحديث حالة السجلات القانونية الرسمية" }
+      "تم تسجيل دخول المسؤول الشخصي بنجاح."
     ]
   };
 
-  // عناصر الواجهة الرئيسية
-  const navItems = document.querySelectorAll(".nav-item[data-tab]");
+  // 2. التقاط عناصر الواجهة (DOM Elements)
+  const navItems = document.querySelectorAll(".nav-item");
   const tabPanels = document.querySelectorAll(".tab-panel");
   const goButtons = document.querySelectorAll("[data-go]");
   const adminBadgeBtn = document.getElementById("adminBadgeBtn");
 
-  // عناصر لوحة البيانات
+  // لوحة البيانات والإحصائيات
   const overallVerifyBadge = document.getElementById("overallVerifyBadge");
-  const familyCountStat = document.getElementById("familyCountStat");
   const bioStatusStat = document.getElementById("bioStatusStat");
+  const familyCountStat = document.getElementById("familyCountStat");
 
-  // عناصر الحالة القانونية والعائلة
+  // الجداول والقوائم
   const legalTableBody = document.getElementById("legalTableBody");
   const familyGrid = document.getElementById("familyGrid");
   const addFamilyBtn = document.getElementById("addFamilyBtn");
+  const auditList = document.getElementById("auditList");
+  const lastLoginText = document.getElementById("lastLoginText");
 
-  // عناصر بصمة الوجه
-  const faceStatusBadge = document.getElementById("faceStatusBadge");
+  // بصمة الوجه
   const faceVideo = document.getElementById("faceVideo");
-  const faceOverlay = document.getElementById("faceOverlay");
-  const faceScanLine = document.getElementById("faceScanLine");
   const faceHint = document.getElementById("faceHint");
+  const faceScanLine = document.getElementById("faceScanLine");
   const faceProgress = document.getElementById("faceProgress");
+  const faceStatusBadge = document.getElementById("faceStatusBadge");
   const startCameraBtn = document.getElementById("startCameraBtn");
   const scanFaceBtn = document.getElementById("scanFaceBtn");
   const stopCameraBtn = document.getElementById("stopCameraBtn");
 
-  // عناصر بصمة الإصبع
-  const fingerStatusBadge = document.getElementById("fingerStatusBadge");
+  // بصمة الإصبع
   const fingerprintPad = document.getElementById("fingerprintPad");
   const fpText = document.getElementById("fpText");
   const fingerProgress = document.getElementById("fingerProgress");
   const fingerNote = document.getElementById("fingerNote");
+  const fingerStatusBadge = document.getElementById("fingerStatusBadge");
 
-  // عناصر المسؤول والإشعارات
-  const lastLoginText = document.getElementById("lastLoginText");
-  const auditList = document.getElementById("auditList");
-  const toast = document.getElementById("toast");
-
+  // إشعار Toast
+  const toastEl = document.getElementById("toast");
   let toastTimer = null;
 
-  // دوال مساعدة
-  function getCurrentTime() {
-    return new Date().toLocaleTimeString("ar-EG", {
-      hour: "2-digit",
-      minute: "2-digit"
-    });
-  }
-
+  // ==========================================================================
+  // 3. دوال مساعدة عامة
+  // ==========================================================================
   function showToast(message) {
-    if (!toast) return;
-    toast.textContent = message;
-    toast.classList.add("show");
+    if (!toastEl) return;
+    toastEl.textContent = message;
+    toastEl.classList.add("show");
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => {
-      toast.classList.remove("show");
-    }, 3200);
+      toastEl.classList.remove("show");
+    }, 3000);
+  }
+
+  function formatTimeNow() {
+    const now = new Date();
+    return now.toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
   }
 
   function addAuditLog(text) {
-    state.auditLogs.unshift({
-      time: getCurrentTime(),
-      text
-    });
-    if (state.auditLogs.length > 10) {
-      state.auditLogs.pop();
-    }
+    state.auditLogs.unshift(`[${formatTimeNow()}] ${text}`);
     renderAuditLogs();
   }
 
-  // التنقل بين التبويبات
   function switchTab(tabId) {
-    if (!tabId) return;
-
     navItems.forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.tab === tabId);
     });
-
     tabPanels.forEach((panel) => {
       panel.classList.toggle("active", panel.id === `tab-${tabId}`);
     });
+  }
 
-    if (tabId !== "face-auth" && state.cameraStream) {
-      stopCamera(false);
+  function updateBiometricSummary() {
+    if (state.faceVerified && state.fingerVerified) {
+      bioStatusStat.textContent = "مكتمل 100%";
+      bioStatusStat.className = "stat-value text-success";
+      overallVerifyBadge.textContent = "موثق بالكامل";
+      overallVerifyBadge.className = "badge verified";
+    } else if (state.faceVerified || state.fingerVerified) {
+      bioStatusStat.textContent = "جزئي (50%)";
+      bioStatusStat.className = "stat-value text-warning";
+      overallVerifyBadge.textContent = "قيد استكمال التحقق";
+      overallVerifyBadge.className = "badge warning";
+    } else {
+      bioStatusStat.textContent = "لم يبدأ";
+      bioStatusStat.className = "stat-value";
+      overallVerifyBadge.textContent = "قيد التحقق البيومتري";
+      overallVerifyBadge.className = "badge pending";
     }
   }
 
+  // ==========================================================================
+  // 4. دوال العرض (Render Functions)
+  // ==========================================================================
+  function renderLegalTable() {
+    if (!legalTableBody) return;
+    legalTableBody.innerHTML = state.legalRecords
+      .map(
+        (row) => `
+        <tr>
+          <td>${row.entity}</td>
+          <td>${row.ref}</td>
+          <td>${row.updated}</td>
+          <td><span class="badge verified">${row.status}</span></td>
+        </tr>
+      `
+      )
+      .join("");
+  }
+
+  function renderFamily() {
+    if (!familyGrid) return;
+    familyGrid.innerHTML = state.family
+      .map(
+        (member) => `
+        <div class="family-card">
+          <h4>${member.name}</h4>
+          <p>${member.relation}</p>
+          <span class="stat-note">${member.id}</span>
+        </div>
+      `
+      )
+      .join("");
+    if (familyCountStat) {
+      familyCountStat.textContent = `${state.family.length} أفراد`;
+    }
+  }
+
+  function renderAuditLogs() {
+    if (!auditList) return;
+    auditList.innerHTML = state.auditLogs
+      .map((item) => `<li>${item}</li>`)
+      .join("");
+  }
+
+  // ==========================================================================
+  // 5. ربط أحداث التنقل (Navigation Events)
+  // ==========================================================================
   navItems.forEach((btn) => {
-    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    btn.addEventListener("click", () => {
+      switchTab(btn.dataset.tab);
+    });
   });
 
   goButtons.forEach((btn) => {
-    btn.addEventListener("click", () => switchTab(btn.dataset.go));
+    btn.addEventListener("click", () => {
+      switchTab(btn.dataset.go);
+    });
   });
 
   if (adminBadgeBtn) {
-    adminBadgeBtn.addEventListener("click", () => switchTab("admin"));
-  }
-
-  // تحديث ملخص التحقق البيومتري
-  function updateVerificationSummary() {
-    if (state.faceVerified && state.fingerVerified) {
-      if (overallVerifyBadge) {
-        overallVerifyBadge.textContent = "موثق بالكامل";
-        overallVerifyBadge.className = "badge verified";
-      }
-      if (bioStatusStat) bioStatusStat.textContent = "مكتمل (وجه + إصبع)";
-    } else if (state.faceVerified || state.fingerVerified) {
-      if (overallVerifyBadge) {
-        overallVerifyBadge.textContent = "تحقق بيومتري جزئي";
-        overallVerifyBadge.className = "badge";
-      }
-      if (bioStatusStat) bioStatusStat.textContent = "جزئي";
-    } else {
-      if (overallVerifyBadge) {
-        overallVerifyBadge.textContent = "قيد التحقق البيومتري";
-        overallVerifyBadge.className = "badge";
-      }
-      if (bioStatusStat) bioStatusStat.textContent = "غير مكتمل";
-    }
-  }
-
-  // عرض جدول الحالة القانونية
-  function renderLegalTable() {
-    if (!legalTableBody) return;
-    legalTableBody.innerHTML = "";
-    state.legalRecords.forEach((record) => {
-      const tr = document.createElement("tr");
-      tr.innerHTML = `
-        <td>${record.entity}</td>
-        <td>${record.ref}</td>
-        <td>${record.updated}</td>
-        <td><span class="badge verified">${record.status}</span></td>
-      `;
-      legalTableBody.appendChild(tr);
+    adminBadgeBtn.addEventListener("click", () => {
+      switchTab("admin");
     });
-  }
-
-  // عرض أفراد العائلة
-  function renderFamily() {
-    if (!familyGrid) return;
-    familyGrid.innerHTML = "";
-    state.familyMembers.forEach((member) => {
-      const card = document.createElement("div");
-      card.className = "family-card";
-      card.innerHTML = `
-        <h4>${member.name}</h4>
-        <p class="muted">صلة القرابة: ${member.relation}</p>
-        <p class="muted">العمر: ${member.age} سنة</p>
-        <span class="badge verified">${member.status}</span>
-      `;
-      familyGrid.appendChild(card);
-    });
-
-    if (familyCountStat) {
-      familyCountStat.textContent = `${state.familyMembers.length} أفراد`;
-    }
   }
 
   // إضافة فرد عائلة تجريبي
   if (addFamilyBtn) {
     addFamilyBtn.addEventListener("click", () => {
-      const index = state.familyMembers.length + 1;
+      const nextNum = state.family.length + 1;
       const newMember = {
-        id: Date.now(),
-        name: `فرد عائلة تجريبي ${index}`,
-        relation: "تابع",
-        age: 1,
-        status: "قيد المراجعة"
+        name: `فرد عائلة (${nextNum})`,
+        relation: "قريب مضاف (تجريبي)",
+        id: `EG-ID-2026-00948${nextNum}`
       };
-      state.familyMembers.push(newMember);
+      state.family.push(newMember);
       renderFamily();
-      addAuditLog(`إضافة فرد جديد (تجريبي): ${newMember.name}`);
-      showToast("تمت إضافة فرد تجريبي إلى ملف العائلة");
+      addAuditLog(`تم إضافة فرد جديد إلى ملف العائلة: ${newMember.name}`);
+      showToast("تم إضافة فرد عائلة تجريبي بنجاح");
     });
   }
 
-  // عرض سجل النشاط
-  function renderAuditLogs() {
-    if (!auditList) return;
-    auditList.innerHTML = "";
-    state.auditLogs.forEach((entry) => {
-      const li = document.createElement("li");
-      li.textContent = `[${entry.time}] — ${entry.text}`;
-      auditList.appendChild(li);
-    });
-  }
-
-  // تشغيل الكاميرا للتحقق ببصمة الوجه
+  // ==========================================================================
+  // 6. التحقق ببصمة الوجه والكاميرا المحلية
+  // ==========================================================================
   async function startCamera() {
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      showToast("المتصفح لا يدعم تشغيل الكاميرا، يمكنك استخدام محاكاة المسح");
-      if (faceHint) faceHint.textContent = "الكاميرا غير مدعومة — استخدم محاكاة المسح";
-      return;
-    }
-
     try {
-      if (state.cameraStream) return;
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "user" },
-        audio: false
-      });
-      state.cameraStream = stream;
-      if (faceVideo) {
-        faceVideo.srcObject = stream;
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        faceHint.textContent = "المتصفح لا يدعم الكاميرا؛ يمكنك استخدام محاكاة المسح مباشرة.";
+        showToast("تعذر الوصول للكاميرا، استخدم محاكاة المسح");
+        return;
       }
-      if (faceHint) faceHint.textContent = "الكاميرا جاهزة — اضغط بدء مسح الوجه والعين";
-      addAuditLog("تشغيل معاينة الكاميرا المحلية لبصمة الوجه");
-      showToast("تم تشغيل الكاميرا محلياً بنجاح");
-    } catch (error) {
-      if (faceHint) faceHint.textContent = "تعذر الوصول إلى الكاميرا — يمكنك بدء المحاكاة مباشرة";
-      showToast("لم يتم منح إذن الكاميرا. يمكنك تجربة المسح المحاكي.");
+      state.cameraStream = await navigator.mediaDevices.getUserMedia({ video: true });
+      faceVideo.srcObject = state.cameraStream;
+      faceHint.textContent = "الكاميرا جاهزة — اضغط (بدء مسح الوجه والعين)";
+      addAuditLog("تم تشغيل معاينة الكاميرا المحلية.");
+      showToast("تم تشغيل الكاميرا بنجاح");
+    } catch (err) {
+      faceHint.textContent = "لم يتم منح إذن الكاميرا — يمكنك المتابعة بـ (بدء مسح الوجه والعين).";
+      showToast("تم رفض إذن الكاميرا أو غير متاحة");
     }
   }
 
-  // إيقاف الكاميرا
-  function stopCamera(showNotice = true) {
+  function stopCamera() {
     if (state.cameraStream) {
       state.cameraStream.getTracks().forEach((track) => track.stop());
       state.cameraStream = null;
-    }
-    if (faceVideo) {
       faceVideo.srcObject = null;
-    }
-    if (faceOverlay) {
-      faceOverlay.classList.remove("scanning");
-    }
-    if (faceScanLine) {
-      faceScanLine.style.display = "none";
-    }
-    if (showNotice) {
-      if (faceHint) faceHint.textContent = "تم إيقاف الكاميرا";
-      addAuditLog("إيقاف الكاميرا المحلية");
+      faceHint.textContent = "تم إيقاف الكاميرا.";
+      addAuditLog("تم إيقاف الكاميرا المحلية.");
       showToast("تم إيقاف الكاميرا");
     }
   }
 
-  // محاكاة مسح الوجه والعين
   function runFaceScan() {
-    if (state.isScanningFace) return;
-    state.isScanningFace = true;
+    if (scanFaceBtn.disabled) return;
+    scanFaceBtn.disabled = true;
+    faceProgress.style.width = "0%";
+    faceHint.textContent = "جارٍ مسح ملامح الوجه والعين محلياً...";
+    if (faceScanLine) faceScanLine.classList.add("active");
 
     let progress = 0;
-    if (faceProgress) faceProgress.style.width = "0%";
-    if (faceOverlay) faceOverlay.classList.add("scanning");
-    if (faceScanLine) faceScanLine.style.display = "block";
-    if (faceHint) faceHint.textContent = "جاري مسح ملامح الوجه والعين محلياً...";
-    if (scanFaceBtn) scanFaceBtn.disabled = true;
-
     const interval = setInterval(() => {
       progress += 10;
-      if (faceProgress) faceProgress.style.width = `${progress}%`;
-
+      faceProgress.style.width = `${progress}%`;
       if (progress >= 100) {
         clearInterval(interval);
-        state.isScanningFace = false;
         state.faceVerified = true;
-
-        if (faceOverlay) faceOverlay.classList.remove("scanning");
-        if (faceScanLine) faceScanLine.style.display = "none";
-        if (faceHint) faceHint.textContent = "تم التحقق من بصمة الوجه بنجاح (محلياً)";
-        if (faceStatusBadge) {
-          faceStatusBadge.textContent = "تم التحقق";
-          faceStatusBadge.className = "badge verified";
-        }
-        if (scanFaceBtn) scanFaceBtn.disabled = false;
-
-        updateVerificationSummary();
-        addAuditLog("نجاح التحقق التجريبي ببصمة الوجه");
-        showToast("تم التحقق من بصمة الوجه بنجاح");
-      }
-    }, 220);
-  }
-
-  if (startCameraBtn) startCameraBtn.addEventListener("click", startCamera);
-  if (stopCameraBtn) stopCameraBtn.addEventListener("click", () => stopCamera(true));
-  if (scanFaceBtn) scanFaceBtn.addEventListener("click", runFaceScan);
-
-  // محاكاة التحقق ببصمة الإصبع
-  function runFingerprintScan() {
-    if (state.isScanningFinger) return;
-    state.isScanningFinger = true;
-
-    let progress = 0;
-    if (fingerProgress) fingerProgress.style.width = "0%";
-    if (fingerprintPad) fingerprintPad.classList.add("scanning");
-    if (fpText) fpText.textContent = "جاري قراءة البصمة...";
-    if (fingerNote) fingerNote.textContent = "يرجى الانتظار حتى اكتمال المسح التجريبي";
-
-    const interval = setInterval(() => {
-      progress += 12.5;
-      if (fingerProgress) fingerProgress.style.width = `${Math.min(progress, 100)}%`;
-
-      if (progress >= 100) {
-        clearInterval(interval);
-        state.isScanningFinger = false;
-        state.fingerVerified = true;
-
-        if (fingerprintPad) {
-          fingerprintPad.classList.remove("scanning");
-          fingerprintPad.classList.add("verified");
-        }
-        if (fpText) fpText.textContent = "تم التحقق بالبصمة";
-        if (fingerNote) fingerNote.textContent = "مطابقة ناجحة (تجريبي محلي بدون حفظ بيانات)";
-        if (fingerStatusBadge) {
-          fingerStatusBadge.textContent = "تم التحقق";
-          fingerStatusBadge.className = "badge verified";
-        }
-
-        updateVerificationSummary();
-        addAuditLog("نجاح التحقق التجريبي ببصمة الإصبع");
-        showToast("تم التحقق من بصمة الإصبع بنجاح");
+        scanFaceBtn.disabled = false;
+        if (faceScanLine) faceScanLine.classList.remove("active");
+        faceHint.textContent = "تم التحقق من بصمة الوجه بنجاح ✓";
+        faceStatusBadge.textContent = "تم التحقق";
+        faceStatusBadge.className = "badge verified";
+        updateBiometricSummary();
+        addAuditLog("نجح التحقق البيومتري ببصمة الوجه (محلي تجريبي).");
+        showToast("تم التحقق من بصمة الوجه بنجاح!");
       }
     }, 180);
   }
 
+  if (startCameraBtn) startCameraBtn.addEventListener("click", startCamera);
+  if (stopCameraBtn) stopCameraBtn.addEventListener("click", stopCamera);
+  if (scanFaceBtn) scanFaceBtn.addEventListener("click", runFaceScan);
+
+  // ==========================================================================
+  // 7. التحقق ببصمة الإصبع
+  // ==========================================================================
   if (fingerprintPad) {
-    fingerprintPad.addEventListener("click", runFingerprintScan);
+    fingerprintPad.addEventListener("click", () => {
+      if (fingerprintPad.classList.contains("scanning")) return;
+
+      fingerprintPad.classList.remove("verified");
+      fingerprintPad.classList.add("scanning");
+      fpText.textContent = "جارٍ المسح...";
+      fingerNote.textContent = "يرجى الانتظار لحظة...";
+      fingerProgress.style.width = "0%";
+
+      let progress = 0;
+      const interval = setInterval(() => {
+        progress += 12.5;
+        fingerProgress.style.width = `${progress}%`;
+        if (progress >= 100) {
+          clearInterval(interval);
+          state.fingerVerified = true;
+          fingerprintPad.classList.remove("scanning");
+          fingerprintPad.classList.add("verified");
+          fpText.textContent = "تم التحقق ✓";
+          fingerNote.textContent = "تطابق بصمة الإصبع (تجريبي محلي)";
+          fingerStatusBadge.textContent = "تم التحقق";
+          fingerStatusBadge.className = "badge verified";
+          updateBiometricSummary();
+          addAuditLog("نجح التحقق البيومتري ببصمة الإصبع (محلي تجريبي).");
+          showToast("تم التحقق من بصمة الإصبع بنجاح!");
+        }
+      }, 160);
+    });
   }
 
-  // التهيئة الأولية
+  // ==========================================================================
+  // 8. التشغيل الأولي
+  // ==========================================================================
   if (lastLoginText) {
-    lastLoginText.textContent = `اليوم — ${getCurrentTime()}`;
+    lastLoginText.textContent = `اليوم — ${formatTimeNow()}`;
   }
   renderLegalTable();
   renderFamily();
   renderAuditLogs();
-  updateVerificationSummary();
+  updateBiometricSummary();
 });
