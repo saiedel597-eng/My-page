@@ -1,48 +1,224 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>نظام الخدمات الجامعية</title><link rel="stylesheet" href="/style.css">
-</head>
-<body>
-<header class="topbar"><div class="brand"><div class="brand-icon">🎓</div><div><b>نظام الخدمات الجامعية</b><small>بوابتك الرقمية للخدمات الأكاديمية</small></div></div><div id="userArea"></div></header>
-<main class="container">
-<section id="loginView" class="login-wrap">
- <div class="login-art"><div class="big-icon">🎓</div><h1>الخدمات الجامعية<br>بخطوات رقمية</h1><p>قدّم طلبك، تابع حالته، وتواصل مع الإدارة من مكان واحد.</p><div class="login-points"><span>✓ متابعة الطلبات</span><span>✓ إجراءات واضحة</span><span>✓ سجل زمني للتحديثات</span></div></div>
- <form id="loginForm" class="login-card"><h2>تسجيل الدخول</h2><p class="muted">أدخل بيانات حسابك للمتابعة</p><label>البريد الإلكتروني<input name="email" type="email" required placeholder="name@university.edu"></label><label>كلمة المرور<input name="password" type="password" required placeholder="••••••••••"></label><button class="btn primary full">دخول إلى البوابة</button><div id="loginError" class="error"></div><div class="demo-box"><b>حسابات تجريبية</b><p>طالب: student@university.test / Student123!</p><p>موظف: employee@university.test / Employee123!</p><p>إدارة: admin@university.test / Admin123!</p></div></form>
-</section>
-<section id="appView" class="hidden">
- <div class="page-heading"><div><h1 id="welcomeTitle">مرحبًا</h1><p id="roleDescription" class="muted"></p></div><span class="live-pill">● النظام يعمل</span></div>
- <nav id="navTabs" class="tabs"></nav>
- <section id="studentPanel" class="role-panel hidden">
-  <div class="stats" id="studentStats"></div>
-  <div class="two-col">
-   <form id="newRequestForm" class="card"><div class="card-title"><div><h2>تقديم طلب جديد</h2><p>اختر الخدمة وأدخل الملاحظات اللازمة.</p></div><span class="title-icon">＋</span></div>
-    <label>نوع الخدمة<select name="service" required><option value="بيان درجات">بيان درجات</option><option value="إفادة قيد">إفادة قيد</option><option value="شهادة تخرج">شهادة تخرج</option></select></label>
-    <label>ملاحظات إضافية<textarea name="notes" rows="4" maxlength="1000" placeholder="اكتب أي تفاصيل تساعد في مراجعة الطلب..."></textarea></label>
-    <button class="btn primary">إرسال الطلب</button><div id="requestMessage" class="message"></div>
-   </form>
-   <div class="card tracking-card"><div class="card-title"><div><h2>متابعة طلب برقم مرجعي</h2><p>أدخل الرقم الذي حصلت عليه بعد التقديم.</p></div><span class="title-icon">⌕</span></div><form id="trackForm" class="inline-form"><input name="reference" required placeholder="UNI-20261227-XXXXX"><button class="btn secondary">بحث</button></form><div id="trackResult"></div></div>
-  </div>
-  <div class="card"><div class="card-title"><div><h2>طلباتي</h2><p>جميع المعاملات المقدمة من حسابك.</p></div><button class="btn secondary" onclick="loadStudent()">تحديث ↻</button></div><div id="myRequests" class="table-wrap"></div></div>
- </section>
- <section id="employeePanel" class="role-panel hidden">
-  <div class="stats" id="employeeStats"></div>
-  <div class="card"><div class="card-title"><div><h2>إدارة الطلبات</h2><p>مراجعة بيانات الطلب وتحديث حالته وإضافة ملاحظة للطالب.</p></div><button class="btn secondary" onclick="loadEmployee()">تحديث ↻</button></div><div id="employeeRequests" class="table-wrap"></div></div>
-  <div class="card"><h2>تحديث المعاملة</h2><form id="updateForm" class="update-grid"><label>الرقم المرجعي<input name="reference" required placeholder="UNI-..."></label><label>الحالة الجديدة<select name="status"><option value="review">قيد المراجعة</option><option value="needs_info">مطلوب استكمال البيانات</option><option value="completed">مكتمل وجاهز</option><option value="rejected">مرفوض</option></select></label><label class="wide">ملاحظة للطالب<textarea name="note" rows="2" maxlength="1000" placeholder="اكتب توضيحًا يظهر للطالب..."></textarea></label><button class="btn primary">حفظ التحديث</button></form><div id="employeeMessage" class="message"></div></div>
- </section>
- <section id="adminPanel" class="role-panel hidden">
-  <div class="stats" id="adminStats"></div>
-  <div class="two-col">
-   <div class="card"><h2>توزيع حالات الطلبات</h2><div id="statusBreakdown"></div></div>
-   <div class="card"><h2>إدارة المستخدمين</h2><p class="muted">إنشاء حساب طالب أو موظف أو مدير نظام.</p><form id="userForm" class="user-form"><label>الاسم<input name="name" required maxlength="100"></label><label>البريد الإلكتروني<input name="email" type="email" required></label><label>كلمة المرور<input name="password" type="password" minlength="10" required></label><label>نوع الحساب<select name="role"><option value="student">طالب</option><option value="employee">موظف</option><option value="admin">مدير نظام</option></select></label><label>الرقم الجامعي (للطالب)<input name="universityId"></label><button class="btn primary">إنشاء الحساب</button></form><div id="userMessage" class="message"></div></div>
-  </div>
-  <div class="card"><div class="card-title"><div><h2>سجل المعاملات</h2><p>نظرة إدارية على الطلبات وآخر تحديثاتها.</p></div><button class="btn secondary" onclick="loadAdmin()">تحديث ↻</button></div><div id="adminRequests" class="table-wrap"></div></div>
-  <div class="card"><h2>حسابات النظام</h2><div id="usersTable" class="table-wrap"></div></div>
- </section>
-</section>
-<div id="toast" class="toast"></div>
-</main>
-<footer>© نظام الخدمات الجامعية · نسخة تشغيل تجريبية</footer>
-<script src="/app.js"></script>
-</body></html>
+\&lt;\!DOCTYPE html\&gt;  
+\&lt;html lang="ar" dir="rtl"\&gt;  
+\&lt;head\&gt;  
+ \&lt;meta charset="UTF-8" /\&gt;  
+ \&lt;meta name="viewport" content="width=device-width, initial-scale=1.0" /\&gt;  
+ \&lt;title\&gt;منصة هويتي الرقمية\&lt;/title\&gt;  
+ \&lt;link rel="stylesheet" href="style.css" /\&gt;  
+\&lt;/head\&gt;  
+\&lt;body\&gt;  
+ \&lt;div class="app-shell"\&gt;  
+ \&lt;\!-- الشريط العلوي --\&gt;  
+ \&lt;header class="topbar"\&gt;  
+ \&lt;div class="brand"\&gt;  
+ \&lt;div class="brand-icon" aria-hidden="true"\&gt;ID\&lt;/div\&gt;  
+ \&lt;div\&gt;  
+ \&lt;h1\&gt;منصة هويتي الرقمية\&lt;/h1\&gt;  
+ \&lt;p class="subtitle"\&gt;بوابة البيانات، الحالة القانونية، العائلة، والتحقق البيومتري الآمن\&lt;/p\&gt;  
+ \&lt;/div\&gt;  
+ \&lt;/div\&gt;  
+  
+ \&lt;\!-- حساب المسؤول الشخصي --\&gt;  
+ \&lt;div class="admin-badge" id="adminBadgeBtn" title="عرض حساب المسؤول الشخصي"\&gt;  
+ \&lt;div class="admin-avatar"\&gt;ع\&lt;/div\&gt;  
+ \&lt;div class="admin-meta"\&gt;  
+ \&lt;strong id="adminNameTop"\&gt;عبد الله سعيد\&lt;/strong\&gt;  
+ \&lt;span\&gt;مسؤول النظام الشخصي\&lt;/span\&gt;  
+ \&lt;/div\&gt;  
+ \&lt;span class="status-dot online" title="متصل"\&gt;\&lt;/span\&gt;  
+ \&lt;/div\&gt;  
+ \&lt;/header\&gt;  
+  
+ \&lt;\!-- المحتوى الرئيسي --\&gt;  
+ \&lt;div class="main-layout"\&gt;  
+ \&lt;\!-- القائمة الجانبية --\&gt;  
+ \&lt;nav class="sidebar" aria-label="القائمة الرئيسية"\&gt;  
+ \&lt;button class="nav-item active" data-tab="dashboard"\&gt;لوحة البيانات\&lt;/button\&gt;  
+ \&lt;button class="nav-item" data-tab="legal"\&gt;الحالة القانونية\&lt;/button\&gt;  
+ \&lt;button class="nav-item" data-tab="family"\&gt;ملف العائلة\&lt;/button\&gt;  
+ \&lt;button class="nav-item" data-tab="face-auth"\&gt;بصمة الوجه\&lt;/button\&gt;  
+ \&lt;button class="nav-item" data-tab="finger-auth"\&gt;بصمة الإصبع\&lt;/button\&gt;  
+ \&lt;button class="nav-item" data-tab="admin"\&gt;حساب المسؤول\&lt;/button\&gt;  
+ \&lt;/nav\&gt;  
+  
+ \&lt;\!-- منطقة العرض --\&gt;  
+ \&lt;main class="content"\&gt;  
+ \&lt;\!-- 1. لوحة البيانات --\&gt;  
+ \&lt;section class="tab-panel active" id="tab-dashboard"\&gt;  
+ \&lt;div class="section-head"\&gt;  
+ \&lt;h2\&gt;نظرة عامة على الهوية الرقمية\&lt;/h2\&gt;  
+ \&lt;span class="badge verified" id="overallVerifyBadge"\&gt;قيد التحقق البيومتري\&lt;/span\&gt;  
+ \&lt;/div\&gt;  
+  
+ \&lt;div class="stats-grid"\&gt;  
+ \&lt;div class="card stat-card"\&gt;  
+ \&lt;span class="stat-label"\&gt;حالة الهوية\&lt;/span\&gt;  
+ \&lt;strong class="stat-value"\&gt;نشطة وموثقة\&lt;/strong\&gt;  
+ \&lt;span class="stat-note"\&gt;سارية حتى 2030/12/31\&lt;/span\&gt;  
+ \&lt;/div\&gt;  
+ \&lt;div class="card stat-card"\&gt;  
+ \&lt;span class="stat-label"\&gt;الحالة القانونية\&lt;/span\&gt;  
+ \&lt;strong class="stat-value text-success"\&gt;سليمة\&lt;/strong\&gt;  
+ \&lt;span class="stat-note"\&gt;لا توجد قيود أو مخالفات مسجلة\&lt;/span\&gt;  
+ \&lt;/div\&gt;  
+ \&lt;div class="card stat-card"\&gt;  
+ \&lt;span class="stat-label"\&gt;أفراد العائلة\&lt;/span\&gt;  
+ \&lt;strong class="stat-value" id="familyCountStat"\&gt;4 أفراد\&lt;/strong\&gt;  
+ \&lt;span class="stat-note"\&gt;مرتبطون بملف الأسرة الموحد\&lt;/span\&gt;  
+ \&lt;/div\&gt;  
+ \&lt;div class="card stat-card"\&gt;  
+ \&lt;span class="stat-label"\&gt;التحقق البيومتري\&lt;/span\&gt;  
+ \&lt;strong class="stat-value" id="bioStatusStat"\&gt;جزئي\&lt;/strong\&gt;  
+ \&lt;span class="stat-note"\&gt;الوجه والإصبع (تجريبي محلي)\&lt;/span\&gt;  
+ \&lt;/div\&gt;  
+ \&lt;/div\&gt;  
+  
+ \&lt;div class="grid-2"\&gt;  
+ \&lt;div class="card"\&gt;  
+ \&lt;h3\&gt;البيانات الأساسية\&lt;/h3\&gt;  
+ \&lt;dl class="info-list"\&gt;  
+ \&lt;div\&gt;\&lt;dt\&gt;الاسم الكامل:\&lt;/dt\&gt;\&lt;dd\&gt;عبد الله سعيد\&lt;/dd\&gt;\&lt;/div\&gt;  
+ \&lt;div\&gt;\&lt;dt\&gt;رقم الهوية الرقمية:\&lt;/dt\&gt;\&lt;dd\&gt;EG-ID-2026-009481\&lt;/dd\&gt;\&lt;/div\&gt;  
+ \&lt;div\&gt;\&lt;dt\&gt;تاريخ الميلاد:\&lt;/dt\&gt;\&lt;dd\&gt;1995/04/12\&lt;/dd\&gt;\&lt;/div\&gt;  
+ \&lt;div\&gt;\&lt;dt\&gt;المحافظة / المدينة:\&lt;/dt\&gt;\&lt;dd\&gt;الإسكندرية، مصر\&lt;/dd\&gt;\&lt;/div\&gt;  
+ \&lt;div\&gt;\&lt;dt\&gt;البريد الإلكتروني:\&lt;/dt\&gt;\&lt;dd\&gt;saiedel950@gmail.com\&lt;/dd\&gt;\&lt;/div\&gt;  
+ \&lt;/dl\&gt;  
+ \&lt;/div\&gt;  
+ \&lt;div class="card"\&gt;  
+ \&lt;h3\&gt;ملخص الأمان والخصوصية\&lt;/h3\&gt;  
+ \&lt;ul class="clean-list"\&gt;  
+ \&lt;li\&gt;تتم معاينة الكاميرا محلياً داخل المتصفح فقط بإذنك.\&lt;/li\&gt;  
+ \&lt;li\&gt;لا يتم حفظ أي قوالب أو صور بيومترية على الخوادم.\&lt;/li\&gt;  
+ \&lt;li\&gt;جميع التعديلات تظهر في سجل المسؤول الشخصي.\&lt;/li\&gt;  
+ \&lt;/ul\&gt;  
+ \&lt;div class="actions-row"\&gt;  
+ \&lt;button class="btn primary" data-go="face-auth"\&gt;بدء بصمة الوجه\&lt;/button\&gt;  
+ \&lt;button class="btn secondary" data-go="finger-auth"\&gt;بدء بصمة الإصبع\&lt;/button\&gt;  
+ \&lt;/div\&gt;  
+ \&lt;/div\&gt;  
+ \&lt;/div\&gt;  
+ \&lt;/section\&gt;  
+  
+ \&lt;\!-- 2. الحالة القانونية --\&gt;  
+ \&lt;section class="tab-panel" id="tab-legal"\&gt;  
+ \&lt;div class="section-head"\&gt;  
+ \&lt;h2\&gt;الحالة القانونية والسجلات الرسمية\&lt;/h2\&gt;  
+ \&lt;span class="badge verified"\&gt;مطابق وسليم\&lt;/span\&gt;  
+ \&lt;/div\&gt;  
+ \&lt;div class="card"\&gt;  
+ \&lt;div class="table-wrap"\&gt;  
+ \&lt;table\&gt;  
+ \&lt;thead\&gt;  
+ \&lt;tr\&gt;  
+ \&lt;th\&gt;الجهة / السجل\&lt;/th\&gt;  
+ \&lt;th\&gt;رقم المرجع\&lt;/th\&gt;  
+ \&lt;th\&gt;آخر تحديث\&lt;/th\&gt;  
+ \&lt;th\&gt;الحالة\&lt;/th\&gt;  
+ \&lt;/tr\&gt;  
+ \&lt;/thead\&gt;  
+ \&lt;tbody id="legalTableBody"\&gt;\&lt;/tbody\&gt;  
+ \&lt;/table\&gt;  
+ \&lt;/div\&gt;  
+ \&lt;/div\&gt;  
+ \&lt;/section\&gt;  
+  
+ \&lt;\!-- 3. ملف العائلة --\&gt;  
+ \&lt;section class="tab-panel" id="tab-family"\&gt;  
+ \&lt;div class="section-head"\&gt;  
+ \&lt;h2\&gt;ملف العائلة الموحد\&lt;/h2\&gt;  
+ \&lt;button class="btn primary" id="addFamilyBtn"\&gt;+ إضافة فرد (تجريبي)\&lt;/button\&gt;  
+ \&lt;/div\&gt;  
+ \&lt;div class="card"\&gt;  
+ \&lt;div class="family-grid" id="familyGrid"\&gt;\&lt;/div\&gt;  
+ \&lt;/div\&gt;  
+ \&lt;/section\&gt;  
+  
+ \&lt;\!-- 4. التحقق البيومتري للوجه --\&gt;  
+ \&lt;section class="tab-panel" id="tab-face-auth"\&gt;  
+ \&lt;div class="section-head"\&gt;  
+ \&lt;h2\&gt;التحقق البيومتري ببصمة الوجه\&lt;/h2\&gt;  
+ \&lt;span class="badge" id="faceStatusBadge"\&gt;غير متحقق\&lt;/span\&gt;  
+ \&lt;/div\&gt;  
+ \&lt;div class="card bio-card"\&gt;  
+ \&lt;p class="muted"\&gt;  
+ تعتمد هذه الواجهة على معاينة الكاميرا المحلية بإذن المستخدم، مع محاكاة لمسح الوجه والعين دون استخراج أو تخزين أي بيانات بيومترية.  
+ \&lt;/p\&gt;  
+ \&lt;div class="face-viewport"\&gt;  
+ \&lt;video id="faceVideo" autoplay playsinline muted\&gt;\&lt;/video\&gt;  
+ \&lt;div class="face-overlay" id="faceOverlay"\&gt;  
+ \&lt;div class="scan-frame"\&gt;\&lt;/div\&gt;  
+ \&lt;div class="scan-line" id="faceScanLine"\&gt;\&lt;/div\&gt;  
+ \&lt;span class="overlay-hint" id="faceHint"\&gt;اضغط "تشغيل الكاميرا" أو "محاكاة المسح"\&lt;/span\&gt;  
+ \&lt;/div\&gt;  
+ \&lt;/div\&gt;  
+ \&lt;div class="progress-bar"\&gt;\&lt;div class="progress-fill" id="faceProgress"\&gt;\&lt;/div\&gt;\&lt;/div\&gt;  
+ \&lt;div class="actions-row center"\&gt;  
+ \&lt;button class="btn secondary" id="startCameraBtn"\&gt;تشغيل الكاميرا\&lt;/button\&gt;  
+ \&lt;button class="btn primary" id="scanFaceBtn"\&gt;بدء مسح الوجه والعين\&lt;/button\&gt;  
+ \&lt;button class="btn danger" id="stopCameraBtn"\&gt;إيقاف الكاميرا\&lt;/button\&gt;  
+ \&lt;/div\&gt;  
+ \&lt;/div\&gt;  
+ \&lt;/section\&gt;  
+  
+ \&lt;\!-- 5. التحقق البيومتري للبصمة --\&gt;  
+ \&lt;section class="tab-panel" id="tab-finger-auth"\&gt;  
+ \&lt;div class="section-head"\&gt;  
+ \&lt;h2\&gt;التحقق البيومتري ببصمة الإصبع\&lt;/h2\&gt;  
+ \&lt;span class="badge" id="fingerStatusBadge"\&gt;غير متحقق\&lt;/span\&gt;  
+ \&lt;/div\&gt;  
+ \&lt;div class="card bio-card center-col"\&gt;  
+ \&lt;p class="muted"\&gt;  
+ واجهة تفاعلية رمزية آمنة تحاكي مستشعر بصمة الإصبع دون حفظ أي قوالب بيومترية.  
+ \&lt;/p\&gt;  
+ \&lt;button class="fingerprint-pad" id="fingerprintPad" aria-label="مستشعر بصمة الإصبع"\&gt;  
+ \&lt;span class="fp-ring"\&gt;\&lt;/span\&gt;  
+ \&lt;span class="fp-icon"\&gt;✋\&lt;/span\&gt;  
+ \&lt;span class="fp-text" id="fpText"\&gt;اضغط للتحقق بالبصمة\&lt;/span\&gt;  
+ \&lt;/button\&gt;  
+ \&lt;div class="progress-bar"\&gt;\&lt;div class="progress-fill" id="fingerProgress"\&gt;\&lt;/div\&gt;\&lt;/div\&gt;  
+ \&lt;p class="stat-note" id="fingerNote"\&gt;جاهز للمسح التجريبي\&lt;/p\&gt;  
+ \&lt;/div\&gt;  
+ \&lt;/section\&gt;  
+  
+ \&lt;\!-- 6. حساب المسؤول الشخصي --\&gt;  
+ \&lt;section class="tab-panel" id="tab-admin"\&gt;  
+ \&lt;div class="section-head"\&gt;  
+ \&lt;h2\&gt;حساب المسؤول الشخصي\&lt;/h2\&gt;  
+ \&lt;span class="badge verified"\&gt;صلاحيات كاملة\&lt;/span\&gt;  
+ \&lt;/div\&gt;  
+ \&lt;div class="grid-2"\&gt;  
+ \&lt;div class="card"\&gt;  
+ \&lt;div class="profile-head"\&gt;  
+ \&lt;div class="admin-avatar lg"\&gt;ع\&lt;/div\&gt;  
+ \&lt;div\&gt;  
+ \&lt;h3\&gt;عبد الله سعيد\&lt;/h3\&gt;  
+ \&lt;p class="muted"\&gt;مسؤول النظام الشخصي — saiedel950@gmail.com\&lt;/p\&gt;  
+ \&lt;/div\&gt;  
+ \&lt;/div\&gt;  
+ \&lt;dl class="info-list"\&gt;  
+ \&lt;div\&gt;\&lt;dt\&gt;مستوى الوصول:\&lt;/dt\&gt;\&lt;dd\&gt;مالك الهوية والمسؤول الأعلى\&lt;/dd\&gt;\&lt;/div\&gt;  
+ \&lt;div\&gt;\&lt;dt\&gt;التحقق الثنائي:\&lt;/dt\&gt;\&lt;dd\&gt;مفعل (بيومتري تجريبي)\&lt;/dd\&gt;\&lt;/div\&gt;  
+ \&lt;div\&gt;\&lt;dt\&gt;آخر تسجيل دخول:\&lt;/dt\&gt;\&lt;dd id="lastLoginText"\&gt;اليوم\&lt;/dd\&gt;\&lt;/div\&gt;  
+ \&lt;/dl\&gt;  
+ \&lt;/div\&gt;  
+ \&lt;div class="card"\&gt;  
+ \&lt;h3\&gt;سجل النشاط الأخير\&lt;/h3\&gt;  
+ \&lt;ul class="audit-list" id="auditList"\&gt;\&lt;/ul\&gt;  
+ \&lt;/div\&gt;  
+ \&lt;/div\&gt;  
+ \&lt;/section\&gt;  
+ \&lt;/main\&gt;  
+ \&lt;/div\&gt;  
+  
+ \&lt;\!-- التذييل --\&gt;  
+ \&lt;footer class="footer"\&gt;  
+ \&lt;p\&gt;© 2026 منصة هويتي الرقمية — نموذج عرض تفاعلي آمن للبيانات والخصوصية.\&lt;/p\&gt;  
+ \&lt;/footer\&gt;  
+ \&lt;/div\&gt;  
+  
+ \&lt;\!-- إشعار منبثق --\&gt;  
+ \&lt;div class="toast" id="toast" role="status" aria-live="polite"\&gt;\&lt;/div\&gt;  
+  
+ \&lt;script src="app.js"\&gt;\&lt;/script\&gt;  
+\&lt;/body\&gt;  
+\&lt;/html\&gt;
