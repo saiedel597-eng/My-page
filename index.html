@@ -1,674 +1,228 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
+
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>منصة هويتي الرقمية</title>
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap');
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    :root {
-      --font-main: 'Cairo', 'Tajawal', system-ui, -apple-system, sans-serif;
-      --bg-page: #f1f5f9;
-      --bg-surface: #ffffff;
-      --bg-surface-alt: #f8fafc;
-      --bg-navy: #0f2942;
-      --bg-navy-light: #1a3a5c;
-      --primary: #1d4ed8;
-      --primary-hover: #1e40af;
-      --primary-soft: rgba(29, 78, 216, 0.1);
-      --primary-border: rgba(29, 78, 216, 0.25);
-      --success: #059669;
-      --success-soft: rgba(5, 150, 105, 0.12);
-      --success-border: rgba(5, 150, 105, 0.25);
-      --warning: #d97706;
-      --warning-soft: rgba(217, 119, 6, 0.12);
-      --warning-border: rgba(217, 119, 6, 0.25);
-      --danger: #dc2626;
-      --danger-soft: rgba(220, 38, 38, 0.12);
-      --text-main: #0f172a;
-      --text-secondary: #475569;
-      --text-muted: #64748b;
-      --text-inverse: #ffffff;
-      --border-color: #e2e8f0;
-      --border-strong: #cbd5e1;
-      --radius-sm: 8px;
-      --radius-md: 12px;
-      --radius-lg: 16px;
-      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
-      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
-      --transition: 0.2s ease;
-    }
+    <meta name="description"
+        content="هويتي الرقمية - المنصة الوطنية الموحدة للتحقق من الهوية">
 
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html { direction: rtl; scroll-behavior: smooth; }
-    body {
-      font-family: var(--font-main);
-      background: var(--bg-page);
-      color: var(--text-main);
-      line-height: 1.65;
-      min-height: 100vh;
-    }
+    <title>هويتي الرقمية | تسجيل الدخول</title>
 
-    .app-shell { min-height: 100vh; display: flex; flex-direction: column; }
-
-    .topbar {
-      background: linear-gradient(135deg, var(--bg-navy), var(--bg-navy-light));
-      color: var(--text-inverse);
-      padding: 1rem 1.75rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1.25rem;
-      flex-wrap: wrap;
-      box-shadow: var(--shadow-md);
-      position: sticky;
-      top: 0;
-      z-index: 40;
-    }
-
-    .brand { display: flex; align-items: center; gap: 0.9rem; }
-    .brand-icon {
-      width: 48px; height: 48px; border-radius: var(--radius-md);
-      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
-      color: #fff; font-weight: 800; font-size: 1.15rem;
-      display: grid; place-items: center; flex-shrink: 0;
-    }
-    .brand h1 { font-size: 1.35rem; font-weight: 800; }
-    .brand .subtitle { font-size: 0.85rem; color: rgba(255, 255, 255, 0.8); }
-
-    .admin-badge {
-      display: flex; align-items: center; gap: 0.75rem;
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      padding: 0.5rem 0.9rem; border-radius: 999px; cursor: pointer;
-      transition: background var(--transition);
-    }
-    .admin-badge:hover { background: rgba(255, 255, 255, 0.18); }
-
-    .admin-avatar {
-      width: 36px; height: 36px; border-radius: 50%;
-      background: linear-gradient(135deg, #10b981, #059669);
-      color: #fff; font-weight: 700; display: grid; place-items: center; flex-shrink: 0;
-    }
-    .admin-avatar.lg { width: 56px; height: 56px; font-size: 1.35rem; }
-    .admin-meta { display: flex; flex-direction: column; line-height: 1.25; }
-    .admin-meta strong { font-size: 0.9rem; }
-    .admin-meta span { font-size: 0.75rem; color: rgba(255, 255, 255, 0.78); }
-
-    .status-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--text-muted); }
-    .status-dot.online { background: #34d399; box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.25); }
-
-    .main-layout {
-      flex: 1; display: grid; grid-template-columns: 260px 1fr;
-      gap: 1.5rem; max-width: 1380px; width: 100%; margin: 0 auto; padding: 1.5rem;
-    }
-
-    .sidebar {
-      background: var(--bg-surface); border: 1px solid var(--border-color);
-      border-radius: var(--radius-lg); padding: 1rem; box-shadow: var(--shadow-sm);
-      display: flex; flex-direction: column; gap: 0.45rem; height: fit-content;
-      position: sticky; top: 96px;
-    }
-
-    .nav-item {
-      width: 100%; text-align: right; font-family: var(--font-main);
-      font-size: 0.96rem; font-weight: 600; color: var(--text-secondary);
-      background: transparent; border: 1px solid transparent; border-radius: var(--radius-md);
-      padding: 0.78rem 1rem; cursor: pointer; transition: all var(--transition);
-    }
-    .nav-item:hover { background: var(--bg-surface-alt); color: var(--text-main); }
-    .nav-item.active {
-      background: var(--primary-soft); color: var(--primary);
-      border-color: var(--primary-border); font-weight: 700;
-    }
-
-    .content { min-width: 0; }
-    .tab-panel { display: none; animation: fadeIn 0.25s ease; }
-    .tab-panel.active { display: block; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-
-    .section-head {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 1rem; flex-wrap: wrap; margin-bottom: 1.25rem;
-    }
-    .section-head h2 { font-size: 1.35rem; font-weight: 800; }
-
-    .badge {
-      display: inline-flex; align-items: center; padding: 0.35rem 0.85rem;
-      border-radius: 999px; font-size: 0.82rem; font-weight: 700;
-      background: var(--bg-surface-alt); color: var(--text-secondary);
-      border: 1px solid var(--border-color);
-    }
-    .badge.verified { background: var(--success-soft); color: var(--success); border-color: var(--success-border); }
-    .badge.pending, .badge.warning { background: var(--warning-soft); color: var(--warning); border-color: var(--warning-border); }
-
-    .card {
-      background: var(--bg-surface); border: 1px solid var(--border-color);
-      border-radius: var(--radius-lg); padding: 1.4rem; box-shadow: var(--shadow-sm); margin-bottom: 1.25rem;
-    }
-    .card h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 1rem; padding-bottom: 0.65rem; border-bottom: 1px solid var(--border-color); }
-
-    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.25rem; }
-    .stat-card { margin-bottom: 0; display: flex; flex-direction: column; gap: 0.3rem; border-top: 3px solid var(--primary); }
-    .stat-label { font-size: 0.84rem; font-weight: 600; color: var(--text-muted); }
-    .stat-value { font-size: 1.25rem; font-weight: 800; }
-    .stat-note { font-size: 0.78rem; color: var(--text-secondary); }
-
-    .text-success { color: var(--success) !important; }
-    .text-warning { color: var(--warning) !important; }
-    .muted { color: var(--text-secondary); font-size: 0.92rem; }
-
-    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; }
-
-    .info-list { display: flex; flex-direction: column; gap: 0.65rem; }
-    .info-list > div {
-      display: flex; justify-content: space-between; align-items: center; gap: 1rem;
-      padding: 0.55rem 0.75rem; background: var(--bg-surface-alt);
-      border-radius: var(--radius-sm); border: 1px solid var(--border-color);
-    }
-    .info-list dt { font-weight: 600; color: var(--text-secondary); font-size: 0.9rem; }
-    .info-list dd { font-weight: 700; font-size: 0.92rem; }
-
-    .clean-list { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; margin-bottom: 1.25rem; }
-    .clean-list li { position: relative; padding-right: 1.4rem; color: var(--text-secondary); font-size: 0.92rem; }
-    .clean-list li::before { content: '✓'; position: absolute; right: 0; color: var(--success); font-weight: 800; }
-
-    .actions-row { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
-    .actions-row.center { justify-content: center; }
-
-    .btn {
-      font-family: var(--font-main); font-size: 0.92rem; font-weight: 700;
-      padding: 0.68rem 1.25rem; border-radius: var(--radius-md);
-      border: 1px solid transparent; cursor: pointer; transition: all var(--transition);
-    }
-    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn.primary { background: var(--primary); color: #fff; }
-    .btn.primary:hover:not(:disabled) { background: var(--primary-hover); }
-    .btn.secondary { background: var(--bg-surface-alt); color: var(--text-main); border-color: var(--border-strong); }
-    .btn.danger { background: var(--danger-soft); color: var(--danger); }
-
-    .table-wrap { width: 100%; overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; min-width: 560px; }
-    thead th { background: var(--bg-surface-alt); color: var(--text-secondary); font-size: 0.88rem; text-align: right; padding: 0.85rem 1rem; border-bottom: 2px solid var(--border-color); }
-    tbody td { padding: 0.9rem 1rem; border-bottom: 1px solid var(--border-color); font-size: 0.92rem; }
-
-    .family-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; }
-    .family-card { background: var(--bg-surface-alt); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.1rem; display: flex; flex-direction: column; gap: 0.35rem; }
-
-    .bio-card { display: flex; flex-direction: column; gap: 1rem; }
-    .bio-card.center-col { align-items: center; text-align: center; }
-
-    .face-viewport {
-      position: relative; width: 100%; max-width: 460px; aspect-ratio: 4 / 3;
-      margin: 0 auto; background: #0f172a; border-radius: var(--radius-lg); overflow: hidden;
-    }
-    .face-viewport video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
-    .face-overlay {
-      position: absolute; inset: 0; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; gap: 0.75rem; color: #fff;
-      background: rgba(15, 23, 42, 0.28); pointer-events: none;
-    }
-    .scan-frame { width: 52%; height: 68%; border: 2px dashed rgba(96, 165, 250, 0.9); border-radius: 50%; }
-    .scan-line {
-      position: absolute; left: 12%; right: 12%; height: 3px;
-      background: linear-gradient(90deg, transparent, #38bdf8, transparent);
-      display: none; top: 18%;
-    }
-    .scan-line.active { display: block; animation: scanMove 1.6s linear infinite; }
-    @keyframes scanMove { 0% { top: 18%; } 50% { top: 82%; } 100% { top: 18%; } }
-    .overlay-hint { font-size: 0.88rem; background: rgba(15, 23, 42, 0.7); padding: 0.35rem 0.75rem; border-radius: 999px; }
-
-    .progress-bar { width: 100%; max-width: 460px; height: 10px; background: var(--border-color); border-radius: 999px; overflow: hidden; }
-    .progress-fill { height: 100%; width: 0%; background: var(--primary); transition: width 0.2s ease; }
-
-    .fingerprint-pad {
-      width: 165px; height: 165px; border-radius: 50%;
-      background: var(--bg-surface-alt); border: 3px solid var(--primary-border);
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.35rem;
-      cursor: pointer; font-family: var(--font-main); transition: all 0.25s ease;
-    }
-    .fp-icon { font-size: 2.5rem; }
-    .fp-text { font-size: 0.85rem; font-weight: 700; }
-    .fingerprint-pad.scanning { border-color: var(--warning); animation: pulse 1.1s infinite; }
-    .fingerprint-pad.verified { border-color: var(--success); background: var(--success-soft); }
-    @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(217, 119, 6, 0.35); } 50% { box-shadow: 0 0 0 14px rgba(217, 119, 6, 0); } }
-
-    .profile-head { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
-    .audit-list { list-style: none; display: flex; flex-direction: column; gap: 0.65rem; }
-    .audit-list li { padding: 0.7rem 0.95rem; background: var(--bg-surface-alt); border-right: 3px solid var(--primary); border-radius: var(--radius-sm); font-size: 0.88rem; }
-
-    .footer { text-align: center; padding: 1.1rem; color: var(--text-muted); font-size: 0.85rem; }
-
-    .toast {
-      position: fixed; bottom: 20px; left: 20px; background: var(--bg-navy); color: #fff;
-      padding: 0.75rem 1.15rem; border-radius: var(--radius-md); font-size: 0.9rem; font-weight: 600;
-      opacity: 0; transform: translateY(12px); pointer-events: none; transition: all 0.25s ease; z-index: 99;
-    }
-    .toast.show { opacity: 1; transform: translateY(0); }
-
-    @media (max-width: 1024px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } .grid-2 { grid-template-columns: 1fr; } }
-    @media (max-width: 820px) {
-      .main-layout { grid-template-columns: 1fr; }
-      .sidebar { position: static; flex-direction: row; overflow-x: auto; }
-      .nav-item { white-space: nowrap; width: auto; }
-    }
-    @media (max-width: 520px) { .stats-grid { grid-template-columns: 1fr; } }
-  </style>
+    <!-- ملف التصميم -->
+    <link rel="stylesheet" href="assets/css/app.css">
 </head>
+
 <body>
-  <div class="app-shell">
-    <header class="topbar">
-      <div class="brand">
-        <div class="brand-icon" aria-hidden="true">ID</div>
-        <div>
-          <h1>منصة هويتي الرقمية</h1>
-          <p class="subtitle">بوابة البيانات، الحالة القانونية، العائلة، والتحقق البيومتري الآمن</p>
-        </div>
-      </div>
 
-      <div class="admin-badge" id="adminBadgeBtn" title="عرض حساب المسؤول الشخصي">
-        <div class="admin-avatar">ع</div>
-        <div class="admin-meta">
-          <strong id="adminNameTop">عبد الله سعيد</strong>
-          <span>مسؤول النظام الشخصي</span>
-        </div>
-        <span class="status-dot online" title="متصل"></span>
-      </div>
-    </header>
+    <!-- خلفية الصفحة -->
+    <div class="page-background">
 
-    <div class="main-layout">
-      <nav class="sidebar" aria-label="القائمة الرئيسية">
-        <button class="nav-item active" data-tab="dashboard">لوحة البيانات</button>
-        <button class="nav-item" data-tab="legal">الحالة القانونية</button>
-        <button class="nav-item" data-tab="family">ملف العائلة</button>
-        <button class="nav-item" data-tab="face-auth">بصمة الوجه</button>
-        <button class="nav-item" data-tab="finger-auth">بصمة الإصبع</button>
-        <button class="nav-item" data-tab="admin">حساب المسؤول</button>
-      </nav>
+        <!-- رأس الصفحة -->
+        <header class="header">
 
-      <main class="content">
-        <section class="tab-panel active" id="tab-dashboard">
-          <div class="section-head">
-            <h2>نظرة عامة على الهوية الرقمية</h2>
-            <span class="badge pending" id="overallVerifyBadge">قيد التحقق البيومتري</span>
-          </div>
+            <div class="government-brand">
 
-          <div class="stats-grid">
-            <div class="card stat-card">
-              <span class="stat-label">حالة الهوية</span>
-              <strong class="stat-value">نشطة وموثقة</strong>
-              <span class="stat-note">سارية حتى 2030/12/31</span>
-            </div>
-            <div class="card stat-card">
-              <span class="stat-label">الحالة القانونية</span>
-              <strong class="stat-value text-success">سليمة</strong>
-              <span class="stat-note">لا توجد قيود أو مخالفات مسجلة</span>
-            </div>
-            <div class="card stat-card">
-              <span class="stat-label">أفراد العائلة</span>
-              <strong class="stat-value" id="familyCountStat">4 أفراد</strong>
-              <span class="stat-note">مرتبطون بملف الأسرة الموحد</span>
-            </div>
-            <div class="card stat-card">
-              <span class="stat-label">التحقق البيومتري</span>
-              <strong class="stat-value" id="bioStatusStat">لم يبدأ</strong>
-              <span class="stat-note">الوجه والإصبع (تجريبي محلي)</span>
-            </div>
-          </div>
-
-          <div class="grid-2">
-            <div class="card">
-              <h3>البيانات الأساسية</h3>
-              <dl class="info-list">
-                <div><dt>الاسم الكامل:</dt><dd>عبد الله سعيد</dd></div>
-                <div><dt>رقم الهوية الرقمية:</dt><dd>EG-ID-2026-009481</dd></div>
-                <div><dt>تاريخ الميلاد:</dt><dd>1995/04/12</dd></div>
-                <div><dt>المحافظة / المدينة:</dt><dd>الإسكندرية، مصر</dd></div>
-                <div><dt>البريد الإلكتروني:</dt><dd>saiedel950@gmail.com</dd></div>
-              </dl>
-            </div>
-            <div class="card">
-              <h3>ملخص الأمان والخصوصية</h3>
-              <ul class="clean-list">
-                <li>تتم معاينة الكاميرا محلياً داخل المتصفح فقط بإذنك.</li>
-                <li>لا يتم حفظ أي قوالب أو صور بيومترية على الخوادم.</li>
-                <li>جميع التعديلات تظهر في سجل المسؤول الشخصي.</li>
-              </ul>
-              <div class="actions-row">
-                <button class="btn primary" data-go="face-auth">بدء بصمة الوجه</button>
-                <button class="btn secondary" data-go="finger-auth">بدء بصمة الإصبع</button>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section class="tab-panel" id="tab-legal">
-          <div class="section-head">
-            <h2>الحالة القانونية والسجلات الرسمية</h2>
-            <span class="badge verified">مطابق وسليم</span>
-          </div>
-          <div class="card">
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th>الجهة / السجل</th>
-                    <th>رقم المرجع</th>
-                    <th>آخر تحديث</th>
-                    <th>الحالة</th>
-                  </tr>
-                </thead>
-                <tbody id="legalTableBody"></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-
-        <section class="tab-panel" id="tab-family">
-          <div class="section-head">
-            <h2>ملف العائلة الموحد</h2>
-            <button class="btn primary" id="addFamilyBtn">+ إضافة فرد (تجريبي)</button>
-          </div>
-          <div class="card">
-            <div class="family-grid" id="familyGrid"></div>
-          </div>
-        </section>
-
-        <section class="tab-panel" id="tab-face-auth">
-          <div class="section-head">
-            <h2>التحقق البيومتري ببصمة الوجه</h2>
-            <span class="badge" id="faceStatusBadge">غير متحقق</span>
-          </div>
-          <div class="card bio-card">
-            <p class="muted">
-              تعتمد هذه الواجهة على معاينة الكاميرا المحلية بإذن المستخدم، مع محاكاة لمسح الوجه والعين دون استخراج أو تخزين أي بيانات بيومترية.
-            </p>
-            <div class="face-viewport">
-              <video id="faceVideo" autoplay playsinline muted></video>
-              <div class="face-overlay" id="faceOverlay">
-                <div class="scan-frame"></div>
-                <div class="scan-line" id="faceScanLine"></div>
-                <span class="overlay-hint" id="faceHint">اضغط "تشغيل الكاميرا" أو "بدء مسح الوجه والعين"</span>
-              </div>
-            </div>
-            <div class="progress-bar"><div class="progress-fill" id="faceProgress"></div></div>
-            <div class="actions-row center">
-              <button class="btn secondary" id="startCameraBtn">تشغيل الكاميرا</button>
-              <button class="btn primary" id="scanFaceBtn">بدء مسح الوجه والعين</button>
-              <button class="btn danger" id="stopCameraBtn">إيقاف الكاميرا</button>
-            </div>
-          </div>
-        </section>
-
-        <section class="tab-panel" id="tab-finger-auth">
-          <div class="section-head">
-            <h2>التحقق البيومتري ببصمة الإصبع</h2>
-            <span class="badge" id="fingerStatusBadge">غير متحقق</span>
-          </div>
-          <div class="card bio-card center-col">
-            <p class="muted">واجهة تفاعلية رمزية آمنة تحاكي مستشعر بصمة الإصبع دون حفظ أي قوالب بيومترية.</p>
-            <button class="fingerprint-pad" id="fingerprintPad" aria-label="مستشعر بصمة الإصبع">
-              <span class="fp-icon">✋</span>
-              <span class="fp-text" id="fpText">اضغط للتحقق بالبصمة</span>
-            </button>
-            <div class="progress-bar"><div class="progress-fill" id="fingerProgress"></div></div>
-            <p class="stat-note" id="fingerNote">جاهز للمسح التجريبي</p>
-          </div>
-        </section>
-
-        <section class="tab-panel" id="tab-admin">
-          <div class="section-head">
-            <h2>حساب المسؤول الشخصي</h2>
-            <span class="badge verified">صلاحيات كاملة</span>
-          </div>
-          <div class="grid-2">
-            <div class="card">
-              <div class="profile-head">
-                <div class="admin-avatar lg">ع</div>
-                <div>
-                  <h3>عبد الله سعيد</h3>
-                  <p class="muted">مسؤول النظام الشخصي — saiedel950@gmail.com</p>
+                <div class="logo">
+                    🇪🇬
                 </div>
-              </div>
-              <dl class="info-list">
-                <div><dt>مستوى الوصول:</dt><dd>مالك الهوية والمسؤول الأعلى</dd></div>
-                <div><dt>التحقق الثنائي:</dt><dd>مفعل (بيومتري تجريبي)</dd></div>
-                <div><dt>آخر تسجيل دخول:</dt><dd id="lastLoginText">اليوم</dd></div>
-              </dl>
+
+                <div class="brand-text">
+                    <h2>هويتي الرقمية</h2>
+                    <p>المنصة الوطنية الموحدة</p>
+                </div>
+
             </div>
-            <div class="card">
-              <h3>سجل النشاط الأخير</h3>
-              <ul class="audit-list" id="auditList"></ul>
+
+        </header>
+
+        <!-- المحتوى الرئيسي -->
+        <main class="main-container">
+
+            <!-- الجانب التعريفي -->
+            <section class="hero-section">
+
+                <div class="hero-content">
+
+                    <span class="subtitle">
+                        هوية رقمية - تحقق آمن - خدمات متكاملة
+                    </span>
+
+                    <h1>
+                        هويتك الرقمية
+                        <br>
+                        بوابتك لمستقبل أفضل
+                    </h1>
+
+                    <p>
+                        منصة رقمية موحدة لتنظيم خدمات الهوية
+                        والتحقق من البيانات باستخدام التقنيات
+                        البيومترية الحديثة.
+                    </p>
+
+                </div>
+
+                <!-- عناصر الهوية البصرية -->
+                <div class="biometric-elements">
+
+                    <div class="fingerprint">
+                        <span>☝</span>
+                        <p>بصمة الإصبع</p>
+                    </div>
+
+                    <div class="eye-scan">
+                        <span>◉</span>
+                        <p>بصمة العين</p>
+                    </div>
+
+                    <div class="security-shield">
+                        <span>🛡️</span>
+                        <p>حماية الهوية</p>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- بطاقة تسجيل الدخول -->
+            <section class="login-section">
+
+                <div class="login-card">
+
+                    <div class="login-logo">
+                        <span>🆔</span>
+                    </div>
+
+                    <h2>هويتي الرقمية</h2>
+
+                    <p class="login-description">
+                        المنصة الوطنية الموحدة للتحقق من الهوية
+                    </p>
+
+                    <div class="security-title">
+                        <span>🔐</span>
+                        <h3>تسجيل الدخول</h3>
+                    </div>
+
+                    <p class="login-hint">
+                        أدخل بيانات حسابك للوصول إلى المنصة
+                    </p>
+
+                    <!-- نموذج تسجيل الدخول -->
+                    <form id="loginForm">
+
+                        <div class="input-group">
+
+                            <label for="email">
+                                البريد الإلكتروني
+                            </label>
+
+                            <input
+                                type="email"
+                                id="email"
+                                name="email"
+                                placeholder="أدخل البريد الإلكتروني"
+                                autocomplete="username"
+                                required
+                            >
+
+                        </div>
+
+                        <div class="input-group">
+
+                            <label for="password">
+                                كلمة المرور
+                            </label>
+
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                placeholder="أدخل كلمة المرور"
+                                autocomplete="current-password"
+                                required
+                            >
+
+                        </div>
+
+                        <div class="form-options">
+
+                            <label>
+                                <input type="checkbox" id="remember">
+                                تذكر بيانات الدخول
+                            </label>
+
+                            <a href="#" class="forgot-password">
+                                نسيت كلمة المرور؟
+                            </a>
+
+                        </div>
+
+                        <button type="submit" class="login-button">
+                            دخول آمن
+                        </button>
+
+                    </form>
+
+                    <div class="register-link">
+
+                        <span>ليس لديك حساب؟</span>
+
+                        <a href="register.html">
+                            إنشاء حساب جديد
+                        </a>
+
+                    </div>
+
+                    <div class="login-security">
+
+                        <span>🔒</span>
+
+                        <small>
+                            اتصال آمن وحماية للبيانات
+                        </small>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </main>
+
+        <!-- شريط المميزات -->
+        <footer class="features-footer">
+
+            <div class="feature">
+                <span>🛡️</span>
+                <p>أمان عالي</p>
             </div>
-          </div>
-        </section>
-      </main>
+
+            <div class="feature">
+                <span>🤝</span>
+                <p>خدمات متكاملة</p>
+            </div>
+
+            <div class="feature">
+                <span>⚡</span>
+                <p>إجراءات أسرع</p>
+            </div>
+
+        </footer>
+
+        <!-- حقوق المنصة -->
+        <div class="copyright">
+            جميع الحقوق محفوظة © 2027 - هويتي الرقمية
+            <br>
+            نسخة تجريبية تعليمية
+        </div>
+
     </div>
 
-    <footer class="footer">
-      <p>© 2026 منصة هويتي الرقمية — نموذج عرض تفاعلي آمن للبيانات والخصوصية.</p>
-    </footer>
-  </div>
+    <!-- ملف JavaScript -->
+    <script src="assets/js/app.js"></script>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-  <script>
-    document.addEventListener("DOMContentLoaded", () => {
-      const state = {
-        faceVerified: false,
-        fingerVerified: false,
-        cameraStream: null,
-        family: [
-          { name: "عبد الله سعيد", relation: "رب الأسرة / مالك الهوية", id: "EG-ID-2026-009481" },
-          { name: "سارة محمود", relation: "زوجة", id: "EG-ID-2026-009482" },
-          { name: "عمر عبد الله", relation: "ابن", id: "EG-ID-2026-009483" },
-          { name: "مريم عبد الله", relation: "ابنة", id: "EG-ID-2026-009484" }
-        ],
-        legalRecords: [
-          { entity: "الأحوال المدنية", ref: "CIV-2026-8841", updated: "2026/12/01", status: "مطابق وسليم" },
-          { entity: "المرور والتراخيص", ref: "TRF-2026-3109", updated: "2026/11/15", status: "لا توجد مخالفات" },
-          { entity: "السجل المدني / القيد العائلي", ref: "FAM-2026-0094", updated: "2026/10/20", status: "نشط وموثق" },
-          { entity: "التأمينات الاجتماعية", ref: "INS-2026-5520", updated: "2026/12/10", status: "ساري" }
-        ],
-        auditLogs: ["تم تسجيل دخول المسؤول الشخصي بنجاح."]
-      };
-
-      const navItems = document.querySelectorAll(".nav-item");
-      const tabPanels = document.querySelectorAll(".tab-panel");
-      const goButtons = document.querySelectorAll("[data-go]");
-      const adminBadgeBtn = document.getElementById("adminBadgeBtn");
-      const overallVerifyBadge = document.getElementById("overallVerifyBadge");
-      const bioStatusStat = document.getElementById("bioStatusStat");
-      const familyCountStat = document.getElementById("familyCountStat");
-      const legalTableBody = document.getElementById("legalTableBody");
-      const familyGrid = document.getElementById("familyGrid");
-      const addFamilyBtn = document.getElementById("addFamilyBtn");
-      const auditList = document.getElementById("auditList");
-      const lastLoginText = document.getElementById("lastLoginText");
-      const faceVideo = document.getElementById("faceVideo");
-      const faceHint = document.getElementById("faceHint");
-      const faceScanLine = document.getElementById("faceScanLine");
-      const faceProgress = document.getElementById("faceProgress");
-      const faceStatusBadge = document.getElementById("faceStatusBadge");
-      const startCameraBtn = document.getElementById("startCameraBtn");
-      const scanFaceBtn = document.getElementById("scanFaceBtn");
-      const stopCameraBtn = document.getElementById("stopCameraBtn");
-      const fingerprintPad = document.getElementById("fingerprintPad");
-      const fpText = document.getElementById("fpText");
-      const fingerProgress = document.getElementById("fingerProgress");
-      const fingerNote = document.getElementById("fingerNote");
-      const fingerStatusBadge = document.getElementById("fingerStatusBadge");
-      const toastEl = document.getElementById("toast");
-      let toastTimer = null;
-
-      function showToast(message) {
-        toastEl.textContent = message;
-        toastEl.classList.add("show");
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 3000);
-      }
-
-      function formatTimeNow() {
-        return new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
-      }
-
-      function addAuditLog(text) {
-        state.auditLogs.unshift(`[${formatTimeNow()}] ${text}`);
-        renderAuditLogs();
-      }
-
-      function switchTab(tabId) {
-        navItems.forEach((btn) => btn.classList.toggle("active", btn.dataset.tab === tabId));
-        tabPanels.forEach((panel) => panel.classList.toggle("active", panel.id === `tab-${tabId}`));
-      }
-
-      function updateBiometricSummary() {
-        if (state.faceVerified && state.fingerVerified) {
-          bioStatusStat.textContent = "مكتمل 100%";
-          bioStatusStat.className = "stat-value text-success";
-          overallVerifyBadge.textContent = "موثق بالكامل";
-          overallVerifyBadge.className = "badge verified";
-        } else if (state.faceVerified || state.fingerVerified) {
-          bioStatusStat.textContent = "جزئي (50%)";
-          bioStatusStat.className = "stat-value text-warning";
-          overallVerifyBadge.textContent = "قيد استكمال التحقق";
-          overallVerifyBadge.className = "badge warning";
-        } else {
-          bioStatusStat.textContent = "لم يبدأ";
-          bioStatusStat.className = "stat-value";
-          overallVerifyBadge.textContent = "قيد التحقق البيومتري";
-          overallVerifyBadge.className = "badge pending";
-        }
-      }
-
-      function renderLegalTable() {
-        legalTableBody.innerHTML = state.legalRecords.map((row) => `
-          <tr>
-            <td>${row.entity}</td>
-            <td>${row.ref}</td>
-            <td>${row.updated}</td>
-            <td><span class="badge verified">${row.status}</span></td>
-          </tr>
-        `).join("");
-      }
-
-      function renderFamily() {
-        familyGrid.innerHTML = state.family.map((m) => `
-          <div class="family-card">
-            <h4>${m.name}</h4>
-            <p>${m.relation}</p>
-            <span class="stat-note">${m.id}</span>
-          </div>
-        `).join("");
-        familyCountStat.textContent = `${state.family.length} أفراد`;
-      }
-
-      function renderAuditLogs() {
-        auditList.innerHTML = state.auditLogs.map((item) => `<li>${item}</li>`).join("");
-      }
-
-      navItems.forEach((btn) => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
-      goButtons.forEach((btn) => btn.addEventListener("click", () => switchTab(btn.dataset.go)));
-      adminBadgeBtn.addEventListener("click", () => switchTab("admin"));
-
-      addFamilyBtn.addEventListener("click", () => {
-        const nextNum = state.family.length + 1;
-        const member = { name: `فرد عائلة (${nextNum})`, relation: "قريب مضاف (تجريبي)", id: `EG-ID-2026-00948${nextNum}` };
-        state.family.push(member);
-        renderFamily();
-        addAuditLog(`تم إضافة فرد جديد إلى ملف العائلة: ${member.name}`);
-        showToast("تم إضافة فرد عائلة تجريبي بنجاح");
-      });
-
-      startCameraBtn.addEventListener("click", async () => {
-        try {
-          if (!navigator.mediaDevices?.getUserMedia) {
-            faceHint.textContent = "المتصفح لا يدعم الكاميرا؛ استخدم محاكاة المسح مباشرة.";
-            return;
-          }
-          state.cameraStream = await navigator.mediaDevices.getUserMedia({ video: true });
-          faceVideo.srcObject = state.cameraStream;
-          faceHint.textContent = "الكاميرا جاهزة — اضغط (بدء مسح الوجه والعين)";
-          addAuditLog("تم تشغيل معاينة الكاميرا المحلية.");
-          showToast("تم تشغيل الكاميرا بنجاح");
-        } catch {
-          faceHint.textContent = "لم يتم منح إذن الكاميرا — يمكنك المتابعة بـ (بدء مسح الوجه والعين).";
-          showToast("تم رفض إذن الكاميرا أو غير متاحة");
-        }
-      });
-
-      stopCameraBtn.addEventListener("click", () => {
-        if (state.cameraStream) {
-          state.cameraStream.getTracks().forEach((t) => t.stop());
-          state.cameraStream = null;
-          faceVideo.srcObject = null;
-          faceHint.textContent = "تم إيقاف الكاميرا.";
-          addAuditLog("تم إيقاف الكاميرا المحلية.");
-          showToast("تم إيقاف الكاميرا");
-        }
-      });
-
-      scanFaceBtn.addEventListener("click", () => {
-        if (scanFaceBtn.disabled) return;
-        scanFaceBtn.disabled = true;
-        faceProgress.style.width = "0%";
-        faceHint.textContent = "جارٍ مسح ملامح الوجه والعين محلياً...";
-        faceScanLine.classList.add("active");
-
-        let progress = 0;
-        const interval = setInterval(() => {
-          progress += 10;
-          faceProgress.style.width = `${progress}%`;
-          if (progress >= 100) {
-            clearInterval(interval);
-            state.faceVerified = true;
-            scanFaceBtn.disabled = false;
-            faceScanLine.classList.remove("active");
-            faceHint.textContent = "تم التحقق من بصمة الوجه بنجاح ✓";
-            faceStatusBadge.textContent = "تم التحقق";
-            faceStatusBadge.className = "badge verified";
-            updateBiometricSummary();
-            addAuditLog("نجح التحقق البيومتري ببصمة الوجه (محلي تجريبي).");
-            showToast("تم التحقق من بصمة الوجه بنجاح!");
-          }
-        }, 180);
-      });
-
-      fingerprintPad.addEventListener("click", () => {
-        if (fingerprintPad.classList.contains("scanning")) return;
-        fingerprintPad.classList.remove("verified");
-        fingerprintPad.classList.add("scanning");
-        fpText.textContent = "جارٍ المسح...";
-        fingerNote.textContent = "يرجى الانتظار لحظة...";
-        fingerProgress.style.width = "0%";
-
-        let progress = 0;
-        const interval = setInterval(() => {
-          progress += 12.5;
-          fingerProgress.style.width = `${progress}%`;
-          if (progress >= 100) {
-            clearInterval(interval);
-            state.fingerVerified = true;
-            fingerprintPad.classList.remove("scanning");
-            fingerprintPad.classList.add("verified");
-            fpText.textContent = "تم التحقق ✓";
-            fingerNote.textContent = "تطابق بصمة الإصبع (تجريبي محلي)";
-            fingerStatusBadge.textContent = "تم التحقق";
-            fingerStatusBadge.className = "badge verified";
-            updateBiometricSummary();
-            addAuditLog("نجح التحقق البيومتري ببصمة الإصبع (محلي تجريبي).");
-            showToast("تم التحقق من بصمة الإصبع بنجاح!");
-          }
-        }, 160);
-      });
-
-      lastLoginText.textContent = `اليوم — ${formatTimeNow()}`;
-      renderLegalTable();
-      renderFamily();
-      renderAuditLogs();
-      updateBiometricSummary();
-    });
-  </script>
 </body>
 </html>
