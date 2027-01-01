@@ -1,13 +1,3 @@
-
-​// app.js - التطبيق الرئيسي
-const STORAGE_KEYS = {
-  USER: 'app_user_session',  DATA: 'app_records_data',  BIOMETRIC_ENABLED: 'app_biometric_enabled',  CREDENTIAL_ID: 'app_biometric_cred_id', };
-​const state = {
-  currentUser: null,
-  activeTab: 'dashboard',
-  records: [],
-};
-
 // app.js - التطبيق الرئيسي
 const STORAGE_KEYS = {
   USER: 'app_user_session',
